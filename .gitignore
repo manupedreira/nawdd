@@ -26,6 +26,9 @@ profile.cov
 go.work
 go.work.sum
 
+# Executable files
+/nawdd
+
 # env file
 .env
 
