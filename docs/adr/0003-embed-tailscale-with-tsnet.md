@@ -5,7 +5,7 @@ Status: Accepted
 
 ## Context
 
-ADR 2 makes Tailscale the network layer, so everything that talks to
+[ADR 2](0002-tailscale-as-the-network-layer.md) makes Tailscale the network layer, so everything that talks to
 Nawdd must be part of the tailnet. The usual way to join a tailnet is
 to install and run the Tailscale client on each machine. That has
 drawbacks for Nawdd:
@@ -19,7 +19,7 @@ drawbacks for Nawdd:
 
 ## Decision
 
-We will embed Tailscale in Nawdd using tsnet, the official Go library
+We will embed Tailscale in Nawdd using [tsnet](https://pkg.go.dev/tailscale.com/tsnet), the official Go library
 that runs a Tailscale node inside a program. Nawdd joins the tailnet as
 its own node, with its own name and identity, and uses the node's
 WhoIs to identify every incoming connection. Client apps can do the
@@ -36,7 +36,7 @@ client installed on the device.
   this project wants to avoid for end users.
 - **libtailscale.** C bindings to embed Tailscale from other languages.
   Rejected: less mature than tsnet and unnecessary, since Nawdd is
-  written in Go (see ADR 4).
+  written in Go (see [ADR 4](0004-go-as-the-implementation-language.md)).
 
 ## Consequences
 

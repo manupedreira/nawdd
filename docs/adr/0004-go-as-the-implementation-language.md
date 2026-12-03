@@ -5,7 +5,7 @@ Status: Accepted
 
 ## Context
 
-ADR 3 requires embedding Tailscale in Nawdd, and tsnet only exists for
+[ADR 3](0003-embed-tailscale-with-tsnet.md) requires embedding Tailscale in Nawdd, and tsnet only exists for
 Go. Beyond that, Nawdd must:
 
 - run on Windows, macOS and Linux;
@@ -15,7 +15,7 @@ Go. Beyond that, Nawdd must:
 
 ## Decision
 
-We will write Nawdd in Go. The minimum version in `go.mod` is set to
+We will write Nawdd in Go. The minimum version in [`go.mod`](../../go.mod) is set to
 the minor release (`go 1.27`), not a specific patch release.
 
 ## Alternatives considered

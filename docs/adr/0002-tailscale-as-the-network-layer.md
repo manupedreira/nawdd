@@ -18,7 +18,7 @@ user's devices while they are away from home. That requires:
 
 ## Decision
 
-We will use Tailscale as the network layer. Nawdd and its clients
+We will use [Tailscale](https://tailscale.com) as the network layer. Nawdd and its clients
 connect over a private tailnet, which provides NAT traversal, stable
 names, end-to-end encryption (WireGuard), a per-node identity and an
 API to manage devices, at no cost within the free personal plan.
@@ -37,7 +37,7 @@ API to manage devices, at no cost within the free personal plan.
   a monthly cost, adds a machine to maintain and secure, and all
   traffic would go through it, limited by its bandwidth and data
   allowance.
-- **Headscale.** An open-source, self-hosted coordination server
+- **[Headscale](https://github.com/juanfont/headscale).** An open-source, self-hosted coordination server
   compatible with Tailscale clients. Postponed: not needed while
   Tailscale's free plan is enough, and it would mean running and
   exposing one more server.
@@ -46,13 +46,13 @@ API to manage devices, at no cost within the free personal plan.
   every device, it cannot connect two peers that are both behind NAT,
   and it offers no user identity and no API to list or revoke devices.
 - **Other mesh VPNs (ZeroTier, NetBird).** Rejected: none of them has
-  an embeddable library as mature as tsnet (see ADR 3), and their
+  an embeddable library as mature as tsnet (see [ADR 3](0003-embed-tailscale-with-tsnet.md)), and their
   ecosystems are smaller.
 
 ## Consequences
 
 - Every client must be part of the tailnet. A device without Tailscale
-  cannot reach the server, which is addressed in ADR 3.
+  cannot reach the server, which is addressed in [ADR 3](0003-embed-tailscale-with-tsnet.md).
 - Nawdd depends on Tailscale's coordination server. If it is down,
   existing connections keep working but new ones may fail.
 - Tailscale can see metadata (which devices exist and when they

@@ -16,7 +16,7 @@ a network, so it does not cover that case.
 ## Decision
 
 We will license Nawdd under the GNU Affero General Public License
-v3.0 (AGPL-3.0). The license was switched from GPL-3.0 before any
+v3.0 (AGPL-3.0), as stated in the [LICENSE](../../LICENSE) file. The license was switched from GPL-3.0 before any
 external contribution, so no other copyright holder had to agree.
 
 ## Alternatives considered

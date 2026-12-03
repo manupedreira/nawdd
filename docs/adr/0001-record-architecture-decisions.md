@@ -12,11 +12,14 @@ a future contributor (or the author, a year from now) can only see
 *what* was built, not *why*, and may undo a decision without knowing
 the problem it solved.
 
+For an overview of what Nawdd is and how it fits together, see
+[the design document](../design.md).
+
 ## Decision
 
 We will record every significant architectural decision as an
 Architecture Decision Record (ADR), using the format described by
-Michael Nygard. Each ADR lives in `docs/adr/` as a Markdown file named
+[Michael Nygard](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Each ADR lives in `docs/adr/` as a Markdown file named
 `NNNN-short-title.md`, numbered in the order it is written.
 
 An ADR is written when a decision is applied, not before.
@@ -28,7 +31,7 @@ An ADR is written when a decision is applied, not before.
 - **A single design document only.** Rejected as the only record: it
   describes the current system and gets rewritten, so the history of
   why it changed is lost. A design document is still kept alongside
-  the ADRs (`docs/design.md`).
+  the ADRs ([design document](../design.md)).
 
 ## Consequences
 
