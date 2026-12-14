@@ -74,7 +74,7 @@ Nawdd is a single program that runs as a system service on the server.
   for Nawdd's own apps and third-party ones. A `kind` field says how
   the service is managed: `process`, `windows-service`, `systemd` or
   `docker`. Each manifest declares the service's name, local port,
-  health URL, supported operating systems, allowlist and, for own
+  health check, supported operating systems, allowlist and, for own
   apps, how to start it.
 - **Supervisor.** Starts own apps as child processes and controls
   third-party services through the adapter for their `kind`.
