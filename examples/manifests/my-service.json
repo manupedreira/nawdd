@@ -1,6 +1,6 @@
 {
-    "name":        "my-service",
-    "kind":        "process",
-    "port":        8080,
-    "healthCheck": "/health"
+  "name": "my-service",
+  "kind": "process",
+  "port": 8080,
+  "healthCheck": "/health"
 }

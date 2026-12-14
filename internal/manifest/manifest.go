@@ -2,6 +2,7 @@ package manifest
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 )
 
@@ -20,7 +21,7 @@ const (
 	KindDocker Kind = "docker"
 )
 
-// Manifest represents a manifest file for a service.
+// Manifest describes a service that Nawdd expects to find on the server.
 type Manifest struct {
 	Name string `json:"name"`
 	Kind Kind   `json:"kind"`
@@ -33,18 +34,22 @@ type Manifest struct {
 	HealthCheck string `json:"healthCheck"`
 }
 
+// Load reads the manifest in the JSON file at path. Unknown fields are
+// rejected, so a misspelled key is reported instead of being silently
+// ignored.
 func Load(path string) (Manifest, error) {
 	f, err := os.Open(path)
+	if err != nil {
+		return Manifest{}, fmt.Errorf("load manifest: %w", err)
+	}
+
+	defer f.Close()
 
 	var m Manifest
 	decoder := json.NewDecoder(f)
 	decoder.DisallowUnknownFields()
-	err = decoder.Decode(&m)
-
-	defer f.Close()
-
-	if err != nil {
-		return Manifest{}, err
+	if err := decoder.Decode(&m); err != nil {
+		return Manifest{}, fmt.Errorf("load manifest %s: %w", path, err)
 	}
 
 	return m, nil
