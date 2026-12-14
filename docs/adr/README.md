@@ -14,3 +14,4 @@ For an overview of the system, see [the design document](../design.md).
 | [3](0003-embed-tailscale-with-tsnet.md) | Embed Tailscale with tsnet | Accepted |
 | [4](0004-go-as-the-implementation-language.md) | Go as the implementation language | Accepted |
 | [5](0005-license-agpl-3.0.md) | License: AGPL-3.0 | Accepted |
+| [6](0006-json-for-service-manifests.md) | JSON for service manifests | Accepted |

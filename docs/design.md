@@ -70,8 +70,9 @@ Nawdd is a single program that runs as a system service on the server.
   and uses WhoIs to identify every connection. See
   [ADR 2](adr/0002-tailscale-as-the-network-layer.md) and
   [ADR 3](adr/0003-embed-tailscale-with-tsnet.md).
-- **Manifests.** One file per expected service, with the same format
-  for Nawdd's own apps and third-party ones. A `kind` field says how
+- **Manifests.** One JSON file per expected service, with the same
+  format for Nawdd's own apps and third-party ones (see
+  [ADR 6](adr/0006-json-for-service-manifests.md)). A `kind` field says how
   the service is managed: `process`, `windows-service`, `systemd` or
   `docker`. Each manifest declares the service's name, local port,
   health check, supported operating systems, allowlist and, for own
@@ -123,7 +124,7 @@ Nawdd decides who reaches each service.
 | Phase | Scope | ADRs |
 | --- | --- | --- |
 | 0. Foundations | Repository, license, language and network layer. | [1](adr/0001-record-architecture-decisions.md), [2](adr/0002-tailscale-as-the-network-layer.md), [3](adr/0003-embed-tailscale-with-tsnet.md), [4](adr/0004-go-as-the-implementation-language.md), [5](adr/0005-license-agpl-3.0.md) |
-| 1. Read-only | List devices, report service status and unknown ports. | Expected: manifests, adapters, unknown ports, OAuth client and tag, firewall as a check only. |
+| 1. Read-only | List devices, report service status and unknown ports. | [6](adr/0006-json-for-service-manifests.md). Expected: adapters, unknown ports, OAuth client and tag, firewall as a check only. |
 | 2. Service and supervisor | Nawdd as a system service; stop, enable, disable and remove services. | Expected: supervisor with child processes, only the agent as an OS service, cross-platform support. |
 | 3. Gateway | One name per service; apps moved to `127.0.0.1`. | Expected: loopback-only single entry point, one name per service, two-layer authorization. |
 | 4. External access | Access from outside the tailnet. | Pending: see [Open questions](#open-questions). |
