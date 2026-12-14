@@ -7,11 +7,12 @@ import (
 )
 
 func main() {
-	m := manifest.Manifest{
-		Name:        "my-service",
-		Kind:        manifest.KindProcess,
-		Port:        8080,
-		HealthCheck: "/health",
+	m, err := manifest.Load("examples/manifests/my-service.json")
+
+	if err != nil {
+		fmt.Printf("Error loading manifest: %v\n", err)
+		return
 	}
+
 	fmt.Printf("%+v\n", m)
 }
