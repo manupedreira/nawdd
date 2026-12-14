@@ -2,9 +2,17 @@ package manifest
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
+	"regexp"
 )
+
+// namePattern is a regular expression that matches valid service names.
+// A valid name consists of lowercase letters, digits, and hyphens, and
+// must start and end with a letter or digit. The maximum length is 63
+// characters.
+var namePattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
 
 // Kind says who manages a service, and therefore how Nawdd talks to it.
 type Kind string
@@ -51,6 +59,40 @@ func Load(path string) (Manifest, error) {
 	if err := decoder.Decode(&m); err != nil {
 		return Manifest{}, fmt.Errorf("load manifest %s: %w", path, err)
 	}
+	if err := m.Validate(); err != nil {
+		return Manifest{}, fmt.Errorf("load manifest %s: %w", path, err)
+	}
 
 	return m, nil
+}
+
+// Validate reports every problem with m at once, or returns nil if m is valid.
+func (m Manifest) Validate() error {
+	var errs []error
+
+	if m.Name == "" {
+		errs = append(errs, errors.New("name is required"))
+	} else if !namePattern.MatchString(m.Name) {
+		errs = append(errs, fmt.Errorf(
+			"name must be 1 to 63 lowercase letters, digits or hyphens, and cannot start or end with a hyphen; got %q",
+			m.Name))
+	}
+
+	switch m.Kind {
+	case KindProcess, KindWindowsService, KindSystemd, KindDocker:
+		// valid
+	default:
+		errs = append(errs, fmt.Errorf("kind must be one of %q, %q, %q, or %q, got %q",
+			KindProcess,
+			KindWindowsService,
+			KindSystemd,
+			KindDocker,
+			m.Kind))
+	}
+
+	if m.Port <= 0 || m.Port > 65535 {
+		errs = append(errs, fmt.Errorf("port must be between 1 and 65535, got %d", m.Port))
+	}
+
+	return errors.Join(errs...)
 }
