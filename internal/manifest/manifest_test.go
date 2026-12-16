@@ -173,3 +173,106 @@ func TestManifestValidate(t *testing.T) {
 	}
 
 }
+
+func TestManifestValidateHealthCheck(t *testing.T) {
+	tests := []struct {
+		name        string
+		healthCheck string
+		wantErr     bool
+	}{
+		{
+			name:        "valid health check - empty",
+			healthCheck: "",
+			wantErr:     false,
+		},
+		{
+			name:        "valid health check - just slash",
+			healthCheck: "/",
+			wantErr:     false,
+		},
+		{
+			name:        "valid health check - starting with slash",
+			healthCheck: "/health",
+			wantErr:     false,
+		},
+		{
+			name:        "valid health check - full http URL with localhost",
+			healthCheck: "http://localhost:8080/health",
+			wantErr:     false,
+		}, {
+			name:        "valid health check - full https URL with local machine",
+			healthCheck: "https://127.0.0.1:8443/health",
+			wantErr:     false,
+		},
+		{
+			name:        "valid health check - full https URL with IPv6 localhost",
+			healthCheck: "https://[::1]:10001/health",
+			wantErr:     false,
+		},
+		{
+			name:        "invalid health check - missing slash",
+			healthCheck: "health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - URL without http/https scheme",
+			healthCheck: "localhost:8080/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL without port",
+			healthCheck: "https://localhost/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - URL with port but without machine",
+			healthCheck: "https://:8443/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL with wrong protocol",
+			healthCheck: "ftp://localhost:21/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL with non-localhost domain",
+			healthCheck: "https://example.com:10001/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL with non-localhost IP",
+			healthCheck: "http://192.168.1.1:8080/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL with local IP address but subdomain",
+			healthCheck: "https://127.0.0.1.example.com:8443/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - loopback address as username of another machine",
+			healthCheck: "https://127.0.0.1@example.com:8443/health",
+			wantErr:     true,
+		},
+		{
+			name:        "invalid health check - full URL with non-localhost IPv6",
+			healthCheck: "https://[2001:db8::1]:8080/health",
+			wantErr:     true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m := Manifest{
+				Name:        "my-service",
+				Kind:        KindProcess,
+				Port:        8080,
+				HealthCheck: tt.healthCheck,
+			}
+			err := m.Validate()
+			if (err != nil) != tt.wantErr {
+				t.Errorf("Manifest.Validate() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}

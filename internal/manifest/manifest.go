@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
+	"net/url"
 	"os"
 	"regexp"
+	"strings"
 )
 
 // namePattern is a regular expression that matches valid service names.
@@ -36,8 +39,8 @@ type Manifest struct {
 	Port int    `json:"port"`
 	// HealthCheck tells Nawdd how to check that the service is alive.
 	// It is either a path ("/health"), resolved against
-	// http://127.0.0.1:<Port>, or a full URL, for services that use
-	// HTTPS or a different port. If empty, Nawdd only checks that Port
+	// http://127.0.0.1:<Port>, or a full URL pointing to the machine itself, including the port. If empty, Nawdd only checks that Port
+	// including the port. If empty, Nawdd only checks that Port
 	// accepts connections.
 	HealthCheck string `json:"healthCheck"`
 }
@@ -94,5 +97,36 @@ func (m Manifest) Validate() error {
 		errs = append(errs, fmt.Errorf("port must be between 1 and 65535, got %d", m.Port))
 	}
 
+	if err := m.validateHealthCheck(); err != nil {
+		errs = append(errs, err)
+	}
+
 	return errors.Join(errs...)
+}
+
+// validateHealthCheck returns the first problem found in m.HealthCheck,
+// or nil if it is valid.
+func (m Manifest) validateHealthCheck() error {
+	if m.HealthCheck == "" || strings.HasPrefix(m.HealthCheck, "/") {
+		return nil
+	}
+
+	u, err := url.Parse(m.HealthCheck)
+	if err != nil {
+		return fmt.Errorf("healthCheck is not a valid URL: %w", err)
+	}
+
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return fmt.Errorf("healthCheck must be a path starting with '/' or an http(s) URL, got %q", m.HealthCheck)
+	}
+
+	if !net.ParseIP(u.Hostname()).IsLoopback() && u.Hostname() != "localhost" {
+		return fmt.Errorf("healthCheck must be a full URL with a localhost address, got %q", m.HealthCheck)
+	}
+
+	if u.Port() == "" {
+		return fmt.Errorf("healthCheck must be a full URL with a port, got %q", m.HealthCheck)
+	}
+
+	return nil
 }
