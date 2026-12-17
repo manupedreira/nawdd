@@ -1,0 +1,6 @@
+{
+  "name": "media",
+  "kind": "process",
+  "port": 8096,
+  "healthCheck": "/health"
+}

@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -39,9 +41,9 @@ type Manifest struct {
 	Port int    `json:"port"`
 	// HealthCheck tells Nawdd how to check that the service is alive.
 	// It is either a path ("/health"), resolved against
-	// http://127.0.0.1:<Port>, or a full URL pointing to the machine itself, including the port. If empty, Nawdd only checks that Port
-	// including the port. If empty, Nawdd only checks that Port
-	// accepts connections.
+	// http://127.0.0.1:<Port>, or a full URL that points to this same
+	// machine and includes the port. If empty, Nawdd only checks that
+	// Port accepts connections.
 	HealthCheck string `json:"healthCheck"`
 }
 
@@ -129,4 +131,46 @@ func (m Manifest) validateHealthCheck() error {
 	}
 
 	return nil
+}
+
+// LoadDir reads every manifest in dir and its subdirectories. Two
+// manifests cannot share the same service name. Invalid manifests do
+// not stop the rest from loading: LoadDir returns the valid ones
+// together with an error that describes every problem found.
+func LoadDir(dir string) ([]Manifest, error) {
+	var manifests []Manifest
+	seen := map[string]string{}
+	var errs []error
+
+	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if d.IsDir() || filepath.Ext(d.Name()) != ".json" {
+			return nil
+		}
+
+		m, eErr := Load(path)
+		if eErr != nil {
+			errs = append(errs, eErr)
+			return nil
+		}
+
+		if other, ok := seen[m.Name]; ok {
+			errs = append(errs, fmt.Errorf("LoadDir duplicate service name %q in %s and %s", m.Name, other, path))
+			return nil
+		}
+
+		manifests = append(manifests, m)
+		seen[m.Name] = path
+
+		return nil
+	})
+	if err != nil {
+		errs = append(errs, fmt.Errorf("load manifests: %w", err))
+		return nil, errors.Join(errs...)
+	}
+
+	return manifests, errors.Join(errs...)
 }

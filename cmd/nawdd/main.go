@@ -8,10 +8,12 @@ import (
 )
 
 func main() {
-	m, err := manifest.Load("examples/manifests/my-service.json")
+	manifests, err := manifest.LoadDir("examples/manifests")
 	if err != nil {
-		log.Fatal(err)
+		log.Print(err)
 	}
 
-	fmt.Printf("%+v\n", m)
+	for _, m := range manifests {
+		fmt.Printf("%+v\n", m)
+	}
 }
