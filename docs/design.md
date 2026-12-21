@@ -129,6 +129,10 @@ Nawdd decides who reaches each service.
 | 3. Gateway | One name per service; apps moved to `127.0.0.1`. | Expected: loopback-only single entry point, one name per service, two-layer authorization. |
 | 4. External access | Access from outside the tailnet. | Pending: see [Open questions](#open-questions). |
 
+The core of the gateway (phase 3) is being built before the rest of
+phase 1, to check early that identity, policy and destination can be
+kept apart. Phase 1 resumes after that.
+
 ## Open questions
 
 - **External access.** Either only apps with embedded Tailscale, or

@@ -300,7 +300,7 @@ func writeFiles(t *testing.T, dir string, files map[string]string) {
 func TestLoadDir(t *testing.T) {
 	tests := []struct {
 		name      string
-		files     map[string]string // ruta relativa -> contenido
+		files     map[string]string // relative path -> content
 		wantNames []string
 		wantErr   bool
 	}{
