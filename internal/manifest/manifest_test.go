@@ -1,6 +1,9 @@
 package manifest
 
 import (
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -274,5 +277,105 @@ func TestManifestValidateHealthCheck(t *testing.T) {
 				t.Errorf("Manifest.Validate() error = %v, wantErr %v", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+// writeFiles creates the given files inside dir. Keys are paths
+// relative to dir and values are the file contents.
+func writeFiles(t *testing.T, dir string, files map[string]string) {
+	t.Helper()
+
+	for name, content := range files {
+		path := filepath.Join(dir, name)
+
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestLoadDir(t *testing.T) {
+	tests := []struct {
+		name      string
+		files     map[string]string // ruta relativa -> contenido
+		wantNames []string
+		wantErr   bool
+	}{
+		{
+			name: "valid dir - manifest in a subdirectory",
+			files: map[string]string{
+				"media/alpha.json": `{"name": "alpha", "kind": "process", "port": 8080}`,
+			},
+			wantNames: []string{"alpha"},
+		},
+		{
+			name: "valid dir - multiple manifests in subdirectories",
+			files: map[string]string{
+				"media/alpha.json": `{"name": "alpha", "kind": "process", "port": 8080}`,
+				"beta.json":        `{"name": "beta", "kind": "process", "port": 8081}`,
+			},
+			wantNames: []string{"beta", "alpha"},
+		},
+		{
+			name: "valid dir - non-manifest files in subdirectory",
+			files: map[string]string{
+				"media/alpha.json":       `{"name": "alpha", "kind": "process", "port": 8080}`,
+				"media/beta.json":        `{"name": "beta", "kind": "process", "port": 8081}`,
+				"media/subdir/README.md": `# Media Directory`,
+			},
+			wantNames: []string{"alpha", "beta"},
+		},
+		{
+			name: "valid dir - empty",
+		},
+		{
+			name: "invalid dir - repeat names in different subdirectories",
+			files: map[string]string{
+				"media/alpha.json":        `{"name": "alpha", "kind": "process", "port": 8080}`,
+				"media/beta.json":         `{"name": "beta", "kind": "process", "port": 8081}`,
+				"media/subdir/alpha.json": `{"name": "alpha", "kind": "process", "port": 8082}`,
+			},
+			wantNames: []string{"alpha", "beta"},
+			wantErr:   true,
+		},
+		{
+			name: "invalid dir - invalid manifest in subdirectory",
+			files: map[string]string{
+				"media/alpha.json": `{"name": "alpha", "kind": "invalid-kind", "port": 8080}`,
+				"media/beta.json":  `{"name": "beta", "kind": "process", "port": 8081}`,
+			},
+			wantNames: []string{"beta"},
+			wantErr:   true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			writeFiles(t, dir, tt.files)
+
+			manifests, err := LoadDir(dir)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("LoadDir() error = %v, wantErr %v", err, tt.wantErr)
+			}
+
+			var names []string
+			for _, m := range manifests {
+				names = append(names, m.Name)
+			}
+			if !slices.Equal(names, tt.wantNames) {
+				t.Errorf("LoadDir() = %v, want %v", names, tt.wantNames)
+			}
+		})
+	}
+}
+
+func TestLoadDirMissing(t *testing.T) {
+	_, err := LoadDir(filepath.Join(t.TempDir(), "missing"))
+	if err == nil {
+		t.Error("LoadDir() error = nil, wantErr true")
 	}
 }

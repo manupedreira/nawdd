@@ -1,6 +1,6 @@
 {
   "name": "media",
-  "kind": "process",
+  "kind": "docker",
   "port": 8096,
   "healthCheck": "/health"
 }

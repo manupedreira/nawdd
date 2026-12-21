@@ -158,7 +158,7 @@ func LoadDir(dir string) ([]Manifest, error) {
 		}
 
 		if other, ok := seen[m.Name]; ok {
-			errs = append(errs, fmt.Errorf("LoadDir duplicate service name %q in %s and %s", m.Name, other, path))
+			errs = append(errs, fmt.Errorf("duplicate service name %q in %s and %s", m.Name, other, path))
 			return nil
 		}
 
