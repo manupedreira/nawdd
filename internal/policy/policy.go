@@ -1,6 +1,9 @@
 // Package policy decides who may reach a given service.
 package policy
 
+import "slices"
+
+// Kind says what a caller's ID refers to.
 type Kind string
 
 const (
@@ -11,21 +14,45 @@ const (
 
 // Caller identifies who is making a request.
 type Caller struct {
-	Kind Kind
-	ID   string
+	Kind Kind   `json:"kind"`
+	ID   string `json:"id"`
 }
 
-// Allowed reports whether the caller is in the allow list.
-func Allowed(allow []Caller, c Caller) bool {
-	if c.ID == "" || c.Kind == "" {
-		return false
+// Rule allows a request when every caller in All is present.
+type Rule struct {
+	All []Caller `json:"all"`
+}
+
+// Allowed reports whether callers satisfy at least one rule. If any
+// caller has no Kind or no ID, the request is never allowed.
+func Allowed(rules []Rule, callers []Caller) bool {
+	for _, c := range callers {
+		if c.Kind == "" || c.ID == "" {
+			return false
+		}
 	}
 
-	for _, entry := range allow {
-		if entry == c {
+	for _, rule := range rules {
+		if matches(rule, callers) {
 			return true
 		}
 	}
 
 	return false
+}
+
+// matches reports whether every caller required by rule is present.
+// A rule with no callers never matches.
+func matches(rule Rule, callers []Caller) bool {
+	if len(rule.All) == 0 {
+		return false
+	}
+
+	for _, required := range rule.All {
+		if !slices.Contains(callers, required) {
+			return false
+		}
+	}
+
+	return true
 }

@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"github.com/manupedreira/nawdd/internal/policy"
 )
 
 // namePattern is a regular expression that matches valid service names.
@@ -44,7 +46,8 @@ type Manifest struct {
 	// http://127.0.0.1:<Port>, or a full URL that points to this same
 	// machine and includes the port. If empty, Nawdd only checks that
 	// Port accepts connections.
-	HealthCheck string `json:"healthCheck"`
+	HealthCheck string          `json:"healthCheck"`
+	Allow       []policy.Caller `json:"allow"`
 }
 
 // Load reads the manifest in the JSON file at path. Unknown fields are
